@@ -126,18 +126,12 @@ def api_chat():
     return jsonify(chat=chat[-50:])  # last 50 messages
 
 
-@main.route("/api/full_log")
-def api_full_log():
+@main.route("/api/download_log")
+def api_download_log():
+    if not session.get("logged_in"): return "", 403
     if not os.path.exists(LOG_FILE):
-        return jsonify(log="Log file not found.")
-
-    try:
-        with open(LOG_FILE, "r", encoding="utf-8", errors="ignore") as f:
-            # return last 500 lines for performance
-            lines = f.readlines()[-500:]
-        return jsonify(log="".join(lines))
-    except Exception as e:
-        return jsonify(log=f"Error reading log: {str(e)}")
+        return jsonify(error="Log file not found"), 404
+    return send_file(LOG_FILE, as_attachment=True)
 
 
 @main.route("/api/ping_dummy")
