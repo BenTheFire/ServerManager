@@ -124,3 +124,9 @@ def api_players():
 def api_chat():
     _, chat = parse_log()
     return jsonify(chat=chat[-50:])  # last 50 messages
+
+
+@main.route("/api/ping_dummy")
+def api_ping_dummy():
+    if not session.get("logged_in"): return "", 403
+    return "", 200

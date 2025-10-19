@@ -52,10 +52,16 @@
     document.getElementById('cpu').innerText = stats.cpu;
     document.getElementById('ram').innerText = stats.ram;
     document.getElementById('disk').innerText = stats.disk;
-    const ping = await fetch('/api/ping').then(r=>r.json());
-    document.getElementById('ping').innerText = ping.ms;
     const logs = await fetch('/api/logs').then(r=>r.json());
     document.getElementById('logs').innerText = logs.logs;
+  }
+
+  async function measurePing() {
+    const start = performance.now();
+    await fetch('/api/ping_dummy');  // endpoint can just return 200 OK
+    const end = performance.now();
+    const ms = Math.round(end - start);
+    document.getElementById('ping').innerText = ms;
   }
 
   async function action(cmd) {
@@ -100,8 +106,10 @@
 
   setInterval(refreshPlayersAndChat, 3000);
   setInterval(refresh, 5000);
+  setInterval(measurePing, 5000);
   refresh();
   refreshPlayersAndChat();
+  measurePing();
   </script>
 </body>
 </html>
