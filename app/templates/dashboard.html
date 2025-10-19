@@ -23,10 +23,28 @@
     <a href="/logout">Logout</a>
   </div>
 
-  <div class="card">
-    <h3>Server Console Log</h3>
-    <div id="logs"></div>
-  </div>
+  <div style="display:flex;">
+      <div style="flex:2;">
+        <!-- Existing console log -->
+        <div class="card">
+          <h3>Server Console Log</h3>
+          <div id="logs"></div>
+        </div>
+      </div>
+
+      <div style="flex:1; margin-left:10px;">
+        <div class="card">
+          <h3>Online Players (<span id="player-count">0</span>)</h3>
+          <ul id="players"></ul>
+        </div>
+
+        <div class="card">
+          <h3>Chat</h3>
+          <div id="chat" style="height:300px; overflow:auto; background:#111; padding:5px; font-family:monospace;"></div>
+        </div>
+      </div>
+    </div>
+
 
   <script>
   async function refresh() {
@@ -39,11 +57,13 @@
     const logs = await fetch('/api/logs').then(r=>r.json());
     document.getElementById('logs').innerText = logs.logs;
   }
+
   async function action(cmd) {
     if (cmd === 'reboot') return confirmReboot();
     await fetch('/api/action/' + cmd, {method:'POST'});
     refresh();
   }
+
   function confirmReboot() {
     if (confirm('Really reboot the system?')) {
       fetch('/api/action/reboot', {method:'POST'});
@@ -53,8 +73,35 @@
   function downloadSave() {
     window.location = '/api/download_save';
   }
+
+  async function refreshPlayersAndChat() {
+    // Players
+    const playersData = await fetch('/api/players').then(r=>r.json());
+    const ul = document.getElementById('players');
+    ul.innerHTML = "";
+    playersData.players.forEach(p=>{
+        const li = document.createElement('li');
+        li.innerText = p;
+        ul.appendChild(li);
+    });
+    document.getElementById('player-count').innerText = playersData.count;
+
+    // Chat
+    const chatData = await fetch('/api/chat').then(r=>r.json());
+    const chatDiv = document.getElementById('chat');
+    chatDiv.innerHTML = "";
+    chatData.chat.forEach(msg=>{
+        const p = document.createElement('p');
+        p.innerText = msg;
+        chatDiv.appendChild(p);
+    });
+    chatDiv.scrollTop = chatDiv.scrollHeight; // auto scroll to bottom
+  }
+
+  setInterval(refreshPlayersAndChat, 3000);
   setInterval(refresh, 5000);
   refresh();
+  refreshPlayersAndChat();
   </script>
 </body>
 </html>

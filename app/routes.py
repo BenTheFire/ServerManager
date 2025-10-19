@@ -86,3 +86,41 @@ def api_download_save():
         return jsonify(error="No save files found"), 404
     latest = files[0]
     return send_file(latest, as_attachment=True)
+
+
+LOG_FILE = "/home/serveruser/satisfactory/serverfiles/FactoryGame/Saved/Logs/FactoryGame.log"
+
+def parse_log():
+    active_players = set()
+    chat_lines = []
+    if not os.path.exists(LOG_FILE):
+        return [], []
+
+    # Read last 500 lines (or less) for performance
+    with open(LOG_FILE, "r", encoding="utf-8", errors="ignore") as f:
+        lines = f.readlines()[-500:]
+
+    for line in lines:
+        line = line.strip()
+        if "has connected" in line:
+            name = line.split("'")[1]
+            active_players.add(name)
+        elif "has disconnected" in line:
+            name = line.split("'")[1]
+            active_players.discard(name)
+        elif "[Chat]" in line:
+            chat_lines.append(line)
+
+    return sorted(active_players), chat_lines
+
+
+@main.route("/api/players")
+def api_players():
+    players, _ = parse_log()
+    return jsonify(players=players, count=len(players))
+
+
+@main.route("/api/chat")
+def api_chat():
+    _, chat = parse_log()
+    return jsonify(chat=chat[-50:])  # last 50 messages
