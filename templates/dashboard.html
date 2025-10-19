@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Satisfactory Server Manager</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <h1>Satisfactory Server Dashboard</h1>
+
+  <div class="card">
+    <b>CPU:</b> <span id="cpu">?</span>% |
+    <b>RAM:</b> <span id="ram">?</span>% |
+    <b>Disk:</b> <span id="disk">?</span>% |
+    <b>Ping:</b> <span id="ping">?</span> ms
+  </div>
+
+  <div class="card">
+    <button onclick="action('start')" class="green">Start</button>
+    <button onclick="action('stop')">Stop</button>
+    <button onclick="action('restart')">Restart</button>
+    <button onclick="confirmReboot()" class="red">Reboot System</button>
+    <button onclick="downloadSave()">Download Latest Save</button>
+    <a href="/logout">Logout</a>
+  </div>
+
+  <div class="card">
+    <h3>Server Console Log</h3>
+    <div id="logs"></div>
+  </div>
+
+  <script>
+  async function refresh() {
+    const stats = await fetch('/api/stats').then(r=>r.json());
+    document.getElementById('cpu').innerText = stats.cpu;
+    document.getElementById('ram').innerText = stats.ram;
+    document.getElementById('disk').innerText = stats.disk;
+    const ping = await fetch('/api/ping').then(r=>r.json());
+    document.getElementById('ping').innerText = ping.ms;
+    const logs = await fetch('/api/logs').then(r=>r.json());
+    document.getElementById('logs').innerText = logs.logs;
+  }
+  async function action(cmd) {
+    if (cmd === 'reboot') return confirmReboot();
+    await fetch('/api/action/' + cmd, {method:'POST'});
+    refresh();
+  }
+  function confirmReboot() {
+    if (confirm('Really reboot the system?')) {
+      fetch('/api/action/reboot', {method:'POST'});
+      alert('Rebooting...');
+    }
+  }
+  function downloadSave() {
+    window.location = '/api/download_save';
+  }
+  setInterval(refresh, 5000);
+  refresh();
+  </script>
+</body>
+</html>

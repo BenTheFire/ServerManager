@@ -1,0 +1,37 @@
+body {
+  background: #181818;
+  color: #fff;
+  font-family: monospace;
+  margin: 0;
+  padding: 20px;
+}
+.card {
+  background: #222;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+button {
+  margin: 5px;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.red { background: #a00; color: white; }
+.green { background: #0a0; color: white; }
+.error { color: red; }
+#logs {
+  background: black;
+  color: #0f0;
+  padding: 10px;
+  height: 300px;
+  overflow: auto;
+}
+.login {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+}
